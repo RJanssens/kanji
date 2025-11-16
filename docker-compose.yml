@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: kanji-postgres
+    environment:
+      POSTGRES_DB: kanji_learning
+      POSTGRES_USER: kanji_user
+      POSTGRES_PASSWORD: kanji_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - kanji-network
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:23.0
+    container_name: kanji-keycloak
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: kanji_user
+      KC_DB_PASSWORD: kanji_pass
+      KC_HOSTNAME: localhost
+      KC_HTTP_ENABLED: "true"
+    command: start-dev
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres
+    networks:
+      - kanji-network
+
+volumes:
+  postgres-data:
+
+networks:
+  kanji-network:
+    driver: bridge
