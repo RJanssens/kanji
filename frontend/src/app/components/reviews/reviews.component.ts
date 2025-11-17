@@ -6,6 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { ApiService } from '../../services/api.service';
 import { ReviewItem } from '../../models/models';
+import { PronunciationButtonComponent } from '../pronunciation-button/pronunciation-button.component';
 
 @Component({
   selector: 'app-reviews',
@@ -15,7 +16,8 @@ import { ReviewItem } from '../../models/models';
     MatCardModule,
     MatButtonModule,
     MatIconModule,
-    MatProgressBarModule
+    MatProgressBarModule,
+    PronunciationButtonComponent
   ],
   template: `
     <div class="reviews-container">
@@ -55,6 +57,11 @@ import { ReviewItem } from '../../models/models';
             <div class="japanese-text" style="font-size: 4rem; text-align: center; margin: 40px 0;">
               <!-- Item content would be loaded here based on itemType and itemId -->
               Review Item
+            </div>
+            <div class="pronunciation-controls">
+              <!-- Pronunciation button - pass the actual Japanese text when item is loaded -->
+              <!-- Example: <app-pronunciation-button [text]="itemText"></app-pronunciation-button> -->
+              <app-pronunciation-button [text]="'Review Item'"></app-pronunciation-button>
             </div>
           </div>
         </mat-card-content>
@@ -130,6 +137,12 @@ import { ReviewItem } from '../../models/models';
       color: #999;
       text-transform: uppercase;
       margin-bottom: 20px;
+    }
+
+    .pronunciation-controls {
+      display: flex;
+      justify-content: center;
+      margin-top: 20px;
     }
 
     mat-card-actions {

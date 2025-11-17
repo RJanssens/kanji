@@ -1,38 +1,48 @@
 import { Injectable, inject } from '@angular/core';
 import { OAuthService } from 'angular-oauth2-oidc';
 import { authConfig } from '../app.config';
-import { Router } from '@angular/router';
+import { filter } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
   private oauthService = inject(OAuthService);
-  private router = inject(Router);
+  private configured = false;
+  private configurePromise: Promise<void> | null = null;
 
   constructor() {
-    this.configure();
+    // Don't configure immediately to avoid circular dependency
   }
 
-  private configure() {
-    this.oauthService.configure(authConfig);
-    this.oauthService.loadDiscoveryDocumentAndTryLogin().then(() => {
-      if (!this.oauthService.hasValidAccessToken()) {
-        this.login();
-      }
-    });
+  private configure(): Promise<void> {
+    if (this.configured) return Promise.resolve();
+    if (this.configurePromise) return this.configurePromise;
+
+    this.configurePromise = (async () => {
+      this.oauthService.configure(authConfig);
+
+      // Handle the OAuth callback without triggering login
+      await this.oauthService.loadDiscoveryDocumentAndTryLogin();
+
+      this.configured = true;
+    })();
+
+    return this.configurePromise;
   }
 
-  login() {
+  async login() {
+    await this.configure();
     this.oauthService.initCodeFlow();
   }
 
-  logout() {
+  async logout() {
+    await this.configure();
     this.oauthService.logOut();
-    this.router.navigate(['/']);
   }
 
-  isAuthenticated(): boolean {
+  async isAuthenticated(): Promise<boolean> {
+    await this.configure();
     return this.oauthService.hasValidAccessToken();
   }
 

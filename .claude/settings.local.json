@@ -1,0 +1,40 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(docker-compose up:*)",
+      "Bash(mvn spring-boot:run:*)",
+      "Bash(npm start)",
+      "Bash(docker compose:*)",
+      "Bash(npm install)",
+      "Bash(npm install:*)",
+      "Bash(where:*)",
+      "Bash(dir:*)",
+      "Bash(findstr:*)",
+      "Bash(\"c:\\data\\tools\\apache-maven-3.9.11-bin\\bin\\mvn.cmd\" spring-boot:run)",
+      "Bash(/c/data/tools/apache-maven-3.9.11-bin/bin/mvn spring-boot:run:*)",
+      "Bash(/c/data/tools/apache-maven-3.9.11-bin/apache-maven-3.9.11/bin/mvn spring-boot:run:*)",
+      "Bash(psql:*)",
+      "Bash(\"C:/Program Files/PostgreSQL/18/bin/psql.exe\":*)",
+      "Bash(PGPASSWORD=postgres \"C:/Program Files/PostgreSQL/18/bin/psql.exe\":*)",
+      "Bash(sc query:*)",
+      "Bash(PGPASSWORD=Prowler \"C:/Program Files/PostgreSQL/18/bin/psql.exe\":*)",
+      "Bash(curl:*)",
+      "Bash(netstat:*)",
+      "Bash(taskkill:*)",
+      "Bash(chmod:*)",
+      "Bash(./manage.sh status:*)",
+      "Bash(./manage.sh:*)",
+      "mcp__playwright__browser_navigate",
+      "mcp__playwright__browser_take_screenshot",
+      "mcp__playwright__browser_click",
+      "mcp__playwright__browser_fill_form",
+      "mcp__playwright__browser_navigate_back",
+      "mcp__playwright__browser_console_messages",
+      "mcp__playwright__browser_evaluate",
+      "mcp__playwright__browser_wait_for",
+      "mcp__playwright__browser_close"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

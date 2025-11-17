@@ -5,6 +5,7 @@ import { MatExpansionModule } from '@angular/material/expansion';
 import { MatChipsModule } from '@angular/material/chips';
 import { ApiService } from '../../services/api.service';
 import { Grammar } from '../../models/models';
+import { PronunciationButtonComponent } from '../pronunciation-button/pronunciation-button.component';
 
 @Component({
   selector: 'app-grammar',
@@ -13,7 +14,8 @@ import { Grammar } from '../../models/models';
     CommonModule,
     MatCardModule,
     MatExpansionModule,
-    MatChipsModule
+    MatChipsModule,
+    PronunciationButtonComponent
   ],
   template: `
     <div class="grammar-container">
@@ -23,7 +25,12 @@ import { Grammar } from '../../models/models';
         <mat-expansion-panel *ngFor="let item of grammar">
           <mat-expansion-panel-header>
             <mat-panel-title>
-              {{ item.title }}
+              <div class="title-with-pronunciation">
+                <span>{{ item.title }}</span>
+                <span class="pronunciation-inline" (click)="$event.stopPropagation()">
+                  <app-pronunciation-button [text]="item.structure || item.title"></app-pronunciation-button>
+                </span>
+              </div>
             </mat-panel-title>
             <mat-panel-description>
               <mat-chip *ngIf="item.jlpt">JLPT N{{ item.jlpt }}</mat-chip>
@@ -56,6 +63,18 @@ import { Grammar } from '../../models/models';
       max-width: 1000px;
       margin: 0 auto;
       padding: 20px;
+    }
+
+    .title-with-pronunciation {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .pronunciation-inline {
+      display: inline-flex;
+      margin-left: auto;
     }
 
     .grammar-content {

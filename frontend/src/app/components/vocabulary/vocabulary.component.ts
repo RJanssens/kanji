@@ -7,6 +7,7 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
 import { Vocabulary } from '../../models/models';
+import { PronunciationButtonComponent } from '../pronunciation-button/pronunciation-button.component';
 
 @Component({
   selector: 'app-vocabulary',
@@ -17,7 +18,8 @@ import { Vocabulary } from '../../models/models';
     MatButtonModule,
     MatChipsModule,
     MatSlideToggleModule,
-    FormsModule
+    FormsModule,
+    PronunciationButtonComponent
   ],
   template: `
     <div class="vocabulary-container">
@@ -33,8 +35,8 @@ import { Vocabulary } from '../../models/models';
       </div>
 
       <div class="vocab-grid">
-        <mat-card *ngFor="let vocab of vocabulary" class="vocab-card" (click)="startReview(vocab)">
-          <mat-card-content>
+        <mat-card *ngFor="let vocab of vocabulary" class="vocab-card">
+          <mat-card-content (click)="startReview(vocab)" class="vocab-card-content">
             <div class="word-display">
               <div class="japanese-text">{{ vocab.word }}</div>
               <div class="reading" *ngIf="showHiragana">{{ vocab.reading }}</div>
@@ -48,6 +50,9 @@ import { Vocabulary } from '../../models/models';
             </div>
             <mat-chip *ngIf="vocab.jlpt">JLPT N{{ vocab.jlpt }}</mat-chip>
           </mat-card-content>
+          <div class="pronunciation-controls" (click)="$event.stopPropagation()">
+            <app-pronunciation-button [text]="vocab.word"></app-pronunciation-button>
+          </div>
         </mat-card>
       </div>
     </div>
@@ -72,13 +77,30 @@ import { Vocabulary } from '../../models/models';
     }
 
     .vocab-card {
-      cursor: pointer;
       transition: all 0.3s;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .vocab-card-content {
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .vocab-card-content:hover {
+      background-color: #f5f5f5;
     }
 
     .vocab-card:hover {
       transform: scale(1.02);
       box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    }
+
+    .pronunciation-controls {
+      display: flex;
+      justify-content: center;
+      padding: 8px;
+      border-top: 1px solid #e0e0e0;
     }
 
     .word-display {

@@ -7,6 +7,7 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
 import { Kanji } from '../../models/models';
+import { PronunciationButtonComponent } from '../pronunciation-button/pronunciation-button.component';
 
 @Component({
   selector: 'app-kanji',
@@ -17,7 +18,8 @@ import { Kanji } from '../../models/models';
     MatButtonModule,
     MatChipsModule,
     MatSlideToggleModule,
-    FormsModule
+    FormsModule,
+    PronunciationButtonComponent
   ],
   template: `
     <div class="kanji-container">
@@ -30,8 +32,8 @@ import { Kanji } from '../../models/models';
       </div>
 
       <div class="kanji-grid">
-        <mat-card *ngFor="let k of kanji" class="kanji-card" (click)="startReview(k)">
-          <mat-card-content>
+        <mat-card *ngFor="let k of kanji" class="kanji-card">
+          <mat-card-content (click)="startReview(k)" class="kanji-card-content">
             <div class="kanji-char japanese-text">{{ k.character }}</div>
             <div class="meaning">{{ k.meaning }}</div>
             <div class="readings" *ngIf="showFurigana">
@@ -44,6 +46,9 @@ import { Kanji } from '../../models/models';
               <mat-chip *ngIf="k.strokeCount">{{ k.strokeCount }} strokes</mat-chip>
             </div>
           </mat-card-content>
+          <div class="pronunciation-controls" (click)="$event.stopPropagation()">
+            <app-pronunciation-button [text]="k.character"></app-pronunciation-button>
+          </div>
         </mat-card>
       </div>
     </div>
@@ -66,13 +71,30 @@ import { Kanji } from '../../models/models';
     }
 
     .kanji-card {
-      cursor: pointer;
       transition: all 0.3s;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .kanji-card-content {
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .kanji-card-content:hover {
+      background-color: #f5f5f5;
     }
 
     .kanji-card:hover {
       transform: scale(1.05);
       box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    }
+
+    .pronunciation-controls {
+      display: flex;
+      justify-content: center;
+      padding: 8px;
+      border-top: 1px solid #e0e0e0;
     }
 
     .kanji-char {

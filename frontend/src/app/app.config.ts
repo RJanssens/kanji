@@ -8,7 +8,7 @@ import { authInterceptor } from './interceptors/auth.interceptor';
 
 export const authConfig: AuthConfig = {
   issuer: 'http://localhost:8080/realms/kanji-realm',
-  redirectUri: window.location.origin,
+  redirectUri: window.location.origin + '/dashboard',
   clientId: 'kanji-app',
   responseType: 'code',
   scope: 'openid profile email',

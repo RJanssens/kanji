@@ -1,12 +1,13 @@
-import { Component, inject } from '@angular/core';
-import { RouterOutlet, RouterLink } from '@angular/router';
+import { Component, inject, ViewChild, OnInit } from '@angular/core';
+import { RouterOutlet, RouterLink, Router, NavigationEnd } from '@angular/router';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatSidenavModule } from '@angular/material/sidenav';
+import { MatSidenavModule, MatDrawer } from '@angular/material/sidenav';
 import { MatListModule } from '@angular/material/list';
 import { AuthService } from './services/auth.service';
 import { CommonModule } from '@angular/common';
+import { filter } from 'rxjs';
 
 @Component({
   selector: 'app-root',
@@ -22,19 +23,19 @@ import { CommonModule } from '@angular/common';
     MatListModule
   ],
   template: `
-    <mat-toolbar color="primary">
-      <button mat-icon-button (click)="drawer.toggle()" *ngIf="authService.isAuthenticated()">
+    <mat-toolbar color="primary" *ngIf="!isLoginPage">
+      <button mat-icon-button (click)="drawer.toggle()" *ngIf="isAuthenticated">
         <mat-icon>menu</mat-icon>
       </button>
       <span>Japanese Learning App</span>
       <span class="spacer"></span>
-      <button mat-button *ngIf="authService.isAuthenticated()" (click)="authService.logout()">
+      <button mat-button *ngIf="isAuthenticated" (click)="logout()">
         <mat-icon>logout</mat-icon> Logout
       </button>
     </mat-toolbar>
 
-    <mat-drawer-container class="container" autosize>
-      <mat-drawer #drawer mode="side" opened *ngIf="authService.isAuthenticated()">
+    <mat-drawer-container class="container" [class.login-container]="isLoginPage" autosize>
+      <mat-drawer #drawer mode="side" opened *ngIf="isAuthenticated && !isLoginPage">
         <mat-nav-list>
           <a mat-list-item routerLink="/dashboard" routerLinkActive="active">
             <mat-icon matListItemIcon>dashboard</mat-icon>
@@ -68,14 +69,14 @@ import { CommonModule } from '@angular/common';
             <mat-icon matListItemIcon>quiz</mat-icon>
             <span matListItemTitle>Reviews</span>
           </a>
-          <a mat-list-item routerLink="/admin" routerLinkActive="active" *ngIf="authService.isAdmin()">
+          <a mat-list-item routerLink="/admin" routerLinkActive="active" *ngIf="isAdmin">
             <mat-icon matListItemIcon>admin_panel_settings</mat-icon>
             <span matListItemTitle>Admin</span>
           </a>
         </mat-nav-list>
       </mat-drawer>
 
-      <div class="content">
+      <div class="content" [class.login-content]="isLoginPage">
         <router-outlet></router-outlet>
       </div>
     </mat-drawer-container>
@@ -84,14 +85,52 @@ import { CommonModule } from '@angular/common';
     .container {
       height: calc(100vh - 64px);
     }
+    .container.login-container {
+      height: 100vh;
+      background: transparent;
+    }
     .content {
       padding: 20px;
+    }
+    .content.login-content {
+      padding: 0;
     }
     mat-drawer {
       width: 250px;
     }
   `]
 })
-export class AppComponent {
+export class AppComponent implements OnInit {
+  @ViewChild('drawer') drawer!: MatDrawer;
   authService = inject(AuthService);
+  router = inject(Router);
+  isAuthenticated = false;
+  isAdmin = false;
+  isLoginPage = false;
+
+  async ngOnInit() {
+    this.isAuthenticated = await this.authService.isAuthenticated();
+    this.isAdmin = this.authService.isAdmin();
+
+    // Track current route to hide chrome on login page
+    this.isLoginPage = this.router.url === '/login' || this.router.url === '/';
+    this.router.events.pipe(
+      filter(event => event instanceof NavigationEnd)
+    ).subscribe((event: any) => {
+      this.isLoginPage = event.url === '/login' || event.url === '/';
+      // Update auth state on navigation
+      this.updateAuthState();
+    });
+  }
+
+  async updateAuthState() {
+    this.isAuthenticated = await this.authService.isAuthenticated();
+    this.isAdmin = this.authService.isAdmin();
+  }
+
+  async logout() {
+    await this.authService.logout();
+    this.isAuthenticated = false;
+    this.isAdmin = false;
+  }
 }

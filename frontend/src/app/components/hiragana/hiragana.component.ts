@@ -5,6 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatTableModule } from '@angular/material/table';
 import { ApiService } from '../../services/api.service';
 import { Hiragana } from '../../models/models';
+import { PronunciationButtonComponent } from '../pronunciation-button/pronunciation-button.component';
 
 @Component({
   selector: 'app-hiragana',
@@ -13,7 +14,8 @@ import { Hiragana } from '../../models/models';
     CommonModule,
     MatCardModule,
     MatButtonModule,
-    MatTableModule
+    MatTableModule,
+    PronunciationButtonComponent
   ],
   template: `
     <div class="hiragana-container">
@@ -22,9 +24,14 @@ import { Hiragana } from '../../models/models';
       <mat-card>
         <mat-card-content>
           <div class="character-grid">
-            <div *ngFor="let char of hiragana" class="character-card" (click)="startReview(char)">
-              <div class="japanese-text">{{ char.character }}</div>
-              <div class="romaji">{{ char.romaji }}</div>
+            <div *ngFor="let char of hiragana" class="character-card">
+              <div class="character-content" (click)="startReview(char)">
+                <div class="japanese-text">{{ char.character }}</div>
+                <div class="romaji">{{ char.romaji }}</div>
+              </div>
+              <div class="pronunciation-controls" (click)="$event.stopPropagation()">
+                <app-pronunciation-button [text]="char.character"></app-pronunciation-button>
+              </div>
             </div>
           </div>
         </mat-card-content>
@@ -47,17 +54,33 @@ import { Hiragana } from '../../models/models';
 
     .character-card {
       text-align: center;
-      padding: 20px;
       border: 2px solid #e0e0e0;
       border-radius: 8px;
-      cursor: pointer;
       transition: all 0.3s;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .character-content {
+      padding: 20px;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .character-content:hover {
+      background-color: #f5f5f5;
     }
 
     .character-card:hover {
-      background-color: #f5f5f5;
       border-color: #3f51b5;
       transform: scale(1.05);
+    }
+
+    .pronunciation-controls {
+      display: flex;
+      justify-content: center;
+      padding: 5px;
+      border-top: 1px solid #e0e0e0;
     }
 
     .japanese-text {

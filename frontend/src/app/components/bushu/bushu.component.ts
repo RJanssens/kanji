@@ -5,6 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatTableModule } from '@angular/material/table';
 import { ApiService } from '../../services/api.service';
 import { Bushu } from '../../models/models';
+import { PronunciationButtonComponent } from '../pronunciation-button/pronunciation-button.component';
 
 @Component({
   selector: 'app-bushu',
@@ -13,7 +14,8 @@ import { Bushu } from '../../models/models';
     CommonModule,
     MatCardModule,
     MatButtonModule,
-    MatTableModule
+    MatTableModule,
+    PronunciationButtonComponent
   ],
   template: `
     <div class="bushu-container">
@@ -22,10 +24,15 @@ import { Bushu } from '../../models/models';
       <mat-card>
         <mat-card-content>
           <div class="radical-grid">
-            <div *ngFor="let radical of bushu" class="radical-card" (click)="startReview(radical)">
-              <div class="japanese-text">{{ radical.radical }}</div>
-              <div class="meaning">{{ radical.meaning }}</div>
-              <div class="strokes" *ngIf="radical.strokeCount">{{ radical.strokeCount }} strokes</div>
+            <div *ngFor="let radical of bushu" class="radical-card">
+              <div class="radical-content" (click)="startReview(radical)">
+                <div class="japanese-text">{{ radical.radical }}</div>
+                <div class="meaning">{{ radical.meaning }}</div>
+                <div class="strokes" *ngIf="radical.strokeCount">{{ radical.strokeCount }} strokes</div>
+              </div>
+              <div class="pronunciation-controls" (click)="$event.stopPropagation()">
+                <app-pronunciation-button [text]="radical.radical"></app-pronunciation-button>
+              </div>
             </div>
           </div>
         </mat-card-content>
@@ -48,17 +55,33 @@ import { Bushu } from '../../models/models';
 
     .radical-card {
       text-align: center;
-      padding: 20px;
       border: 2px solid #e0e0e0;
       border-radius: 8px;
-      cursor: pointer;
       transition: all 0.3s;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .radical-content {
+      padding: 20px;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .radical-content:hover {
+      background-color: #f5f5f5;
     }
 
     .radical-card:hover {
-      background-color: #f5f5f5;
       border-color: #3f51b5;
       transform: scale(1.05);
+    }
+
+    .pronunciation-controls {
+      display: flex;
+      justify-content: center;
+      padding: 5px;
+      border-top: 1px solid #e0e0e0;
     }
 
     .japanese-text {
